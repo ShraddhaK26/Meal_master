@@ -10,6 +10,7 @@ import { RxCross2 } from 'react-icons/rx';
 import Card2 from '../Components/Card2';
 import { toast } from 'react-toastify';
 
+
 function Home() {
   let { cate, setcate, input, showCard, setshowCard } = useContext(dataContext);
 
@@ -34,6 +35,7 @@ function Home() {
 
   return (
     <div className='bg-slate-200 w-full min-h-screen'>
+     
       <Nav />
 
       {!input ? (
