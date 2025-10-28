@@ -1,37 +1,47 @@
-import React from 'react'
-import { NavLink } from 'react-router-dom'
-import { assets } from '../assets/assets'  // correct relative path
+import React from "react";
+import { Link, useNavigate } from "react-router-dom";
+import "./Navbar.css";
 
 const Navbar = () => {
+  const navigate = useNavigate();
+  const isLoggedIn = localStorage.getItem("isLoggedIn");
+
+  const handleUserClick = () => {
+    if (isLoggedIn) {
+      navigate("/home"); // if already logged in → go to Home
+    } else {
+      navigate("/signup"); // otherwise → open Signup
+    }
+  };
+
   return (
-    <div className="flex items-center justify-between text-sm py-4 mb-5 border-b border-b-gray-400">
-      
-      {/* Logo */}
-      <img 
-        className="w-44 cursor-pointer" 
-        src={assets.logo} 
-        alt="Logo" 
-      />
+    <nav className="navbar">
+      <div className="nav-container">
+        <h2 className="logo">Meal Master</h2>
 
-      {/* Navigation Menu */}
-      <ul className="hidden md:flex items-start gap-5 font-medium">
-        <NavLink to="/" className="relative group">
-          <li className="py-1">HOME</li>
-          <hr className="border-none outline-none h-0.5 bg-primary w-3/5 m-auto hidden group-hover:block"/>
-        </NavLink>
+        <ul className="nav-links">
+          <li><Link to="/">Template</Link></li>
+          <li><Link to="/about">About</Link></li>
+          <li><Link to="/menu">Food Menu</Link></li>
+         <li><Link to="/book-table">Book Table</Link></li>
 
-        <NavLink to="/about" className="relative group">
-          <li className="py-1">ABOUT</li>
-          <hr className="border-none outline-none h-0.5 bg-primary w-3/5 m-auto hidden group-hover:block"/>
-        </NavLink>
+        </ul>
 
-        <NavLink to="/contact" className="relative group">
-          <li className="py-1">CONTACT</li>
-          <hr className="border-none outline-none h-0.5 bg-primary w-3/5 m-auto hidden group-hover:block"/>
-        </NavLink>
-      </ul>
-    </div>
-  )
-}
+        <div className="nav-icons">
+          <Link to="/" className="icon-link">
+            <i className="fa-solid fa-house"></i>
+          </Link>
 
-export default Navbar
+          {/* 👤 User icon - opens signup/login/home based on auth */}
+          <i
+            className="fa-solid fa-user icon-link cursor-pointer"
+            onClick={handleUserClick}
+            title={isLoggedIn ? "Go to Home" : "Signup/Login"}
+          ></i>
+        </div>
+      </div>
+    </nav>
+  );
+};
+
+export default Navbar;

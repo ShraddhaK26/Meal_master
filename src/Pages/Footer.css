@@ -1,0 +1,57 @@
+.footer {
+  background-color: #fdf2e9;
+  padding: 40px 60px;
+  color: #333;
+}
+
+.footer-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.footer-info h3 {
+  color: #ff7b00;
+  margin-bottom: 10px;
+}
+
+.subscribe h4 {
+  color: #333;
+}
+
+.subscribe span {
+  color: #ff7b00;
+}
+
+.subscribe-box {
+  margin-top: 10px;
+  display: flex;
+}
+
+.subscribe-box input {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px 0 0 5px;
+  outline: none;
+}
+
+.subscribe-box button {
+  background-color: #ff7b00;
+  color: white;
+  border: none;
+  padding: 10px 15px;
+  border-radius: 0 5px 5px 0;
+  cursor: pointer;
+}
+
+.subscribe-box button:hover {
+  background-color: #ff5500;
+}
+
+.footer-bottom {
+  text-align: center;
+  border-top: 1px solid #ddd;
+  margin-top: 30px;
+  padding-top: 10px;
+}

@@ -1,0 +1,88 @@
+.hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 60px 100px;
+  background-color: #fdf2e9;
+}
+
+.hero-text {
+  flex: 1;
+  padding-right: 30px;
+}
+
+.hero-text h1 {
+  font-size: 48px;
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+.hero-text span {
+  color: #ff7b00;
+}
+
+.hero-text p {
+  margin: 20px 0;
+  color: #555;
+  font-size: 16px;
+}
+
+.hero-btn {
+  background-color: #ff7b00;
+  color: #fff;
+  padding: 10px 25px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.hero-btn:hover {
+  background-color: #ff5500;
+}
+
+.hero-img img {
+  width: 400px;
+  border-radius: 20px;
+}
+
+.popular {
+  text-align: center;
+  padding: 60px 100px;
+  background-color: #fffaf5;
+}
+
+.popular h2 {
+  color: #333;
+  font-size: 32px;
+  margin-bottom: 10px;
+}
+
+.popular p {
+  color: #666;
+  font-size: 15px;
+  margin-bottom: 30px;
+}
+
+.food-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 30px;
+}
+
+.food-card {
+  background-color: #fff;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.food-card img {
+  width: 100%;
+  border-radius: 10px;
+  margin-bottom: 15px;
+}
+
+.food-card span {
+  color: #ff7b00;
+  font-weight: bold;
+}
