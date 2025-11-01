@@ -47,7 +47,7 @@ image:<MdOutlineFoodBank className="w-[60px] h-[60px]
 },
 {
     id:7,
-    name:"burgur",
+    name:"burger",
     image:<GiHamburger className="w-[60px] h-[60px]
         text-green-600"/>
 }

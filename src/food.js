@@ -23,6 +23,34 @@ import image22 from "./assets/image22.avif";
 import image23 from "./assets/image23.avif";
 import image24 from "./assets/image24.avif";
 import image25 from "./assets/image25.avif";
+import image26 from "./assets/image26.jpg";
+import image27 from "./assets/image27.jpg";
+import image28 from "./assets/image28.jpg";
+import image29 from "./assets/image29.jpg";
+import image30 from "./assets/image30.jpg";
+import image31 from "./assets/image31.jpg";
+import image32 from "./assets/image32.jpg";
+import image33 from "./assets/image33.jpg";
+import image34 from "./assets/image34.jpg";
+import image35 from "./assets/image35.jpg";
+import image36 from "./assets/image36.jpg";
+import image37 from "./assets/image37.jpg";
+import image38 from "./assets/image38.jpg";
+import image39 from "./assets/image39.jpg";
+import image40 from "./assets/image40.jpg";
+import image41 from "./assets/image41.jpg";
+import image42 from "./assets/image42.jpg";
+import image43 from "./assets/image43.jpg";
+import image44 from "./assets/image44.jpg";
+import image45 from "./assets/image45.jpg";
+import image46 from "./assets/image46.jpg";
+import image47 from "./assets/image47.jpg";
+import image48 from "./assets/image48.jpg";
+import image49 from "./assets/image49.jpg";
+import image50 from "./assets/image50.jpg";
+
+
+
 
 export const food_items = [
     {"id": 1, "food_name": "Pancakes", "food_category": "breakfast", "food_type": "veg", "food_quantity": 1, "food_image": image1, "price": 499},
@@ -49,5 +77,38 @@ export const food_items = [
     {"id": 22, "food_name": "Vegetable Soup", "food_category": "soups", "food_type": "veg", "food_quantity": 1, "food_image": image22, "price": 329},
     {"id": 23, "food_name": "Egg Fried Rice", "food_category": "main_course", "food_type": "non_veg", "food_quantity": 1, "food_image": image23, "price": 599},
     {"id": 24, "food_name": "Hawaiian Pizza", "food_category": "pizza", "food_type": "non_veg", "food_quantity": 1, "food_image": image24, "price": 799},
-    {"id": 25, "food_name": "Pasta Primavera", "food_category": "pasta", "food_type": "veg", "food_quantity": 1, "food_image": image25, "price": 899}
+    {"id": 25, "food_name": "Pasta Primavera", "food_category": "pasta", "food_type": "veg", "food_quantity": 1, "food_image": image25, "price": 899},
+     {"id": 26, "food_name": "Pasta ", "food_category": "pasta", "food_type": "veg", "food_quantity": 1, "food_image": image26, "price": 650},
+     {"id": 27, "food_name": "Pasta ", "food_category": "pasta", "food_type": "veg", "food_quantity": 1, "food_image": image27, "price": 899},
+     {"id": 28, "food_name": "Pasta ", "food_category": "pasta", "food_type": "non_veg", "food_quantity": 1, "food_image": image28, "price": 1005},
+     {"id": 29, "food_name": "Pasta ", "food_category": "pasta", "food_type": "veg", "food_quantity": 1, "food_image": image29, "price": 599},
+     {"id": 30, "food_name": "Pasta ", "food_category": "pasta", "food_type": "non_veg", "food_quantity": 1, "food_image": image30, "price": 956},
+{"id": 31, "food_name": "Pancakes", "food_category": "breakfast", "food_type": "veg", "food_quantity": 1, "food_image": image31, "price": 865},
+  {"id": 32, "food_name": "Pancakes fruits", "food_category": "breakfast", "food_type": "veg", "food_quantity": 1, "food_image": image32, "price": 922},
+  
+  {"id": 33, "food_name": "Pancakes", "food_category": "breakfast", "food_type": "veg", "food_quantity": 1, "food_image": image33, "price": 563},
+  
+  {"id": 34, "food_name": "Pancakes", "food_category": "breakfast", "food_type": "veg", "food_quantity": 1, "food_image": image34, "price": 856},
+  
+  {"id": 35, "food_name": "Pancakes", "food_category": "breakfast", "food_type": "veg", "food_quantity": 1, "food_image": image35, "price": 965},
+  {"id": 36, "food_name": "mix Soup", "food_category": "soups", "food_type": "veg", "food_quantity": 1, "food_image": image36, "price": 299},
+  {"id": 37, "food_name": "Corn Soup", "food_category": "soups", "food_type": "veg", "food_quantity": 1, "food_image": image37, "price": 299},
+  {"id": 38, "food_name": "Tomato Soup", "food_category": "soups", "food_type": "veg", "food_quantity": 1, "food_image": image38, "price": 299},
+  {"id": 39, "food_name": "Chiken Soup", "food_category": "soups", "food_type": "veg", "food_quantity": 1, "food_image": image39, "price": 299},
+  {"id": 40, "food_name": "Mix Soup", "food_category": "soups", "food_type": "veg", "food_quantity": 1, "food_image": image40, "price": 299},
+  {"id": 41, "food_name": "M<ashrooms ", "food_category": "main_course", "food_type": "non_veg", "food_quantity": 1, "food_image": image41, "price": 1099},
+  {"id": 42, "food_name": "Paneer", "food_category": "main_course", "food_type": "non_veg", "food_quantity": 1, "food_image": image42, "price":522},
+  {"id": 43, "food_name": "Biryani", "food_category": "main_course", "food_type": "non_veg", "food_quantity": 1, "food_image": image43, "price": 966},
+  {"id": 44, "food_name": "Tandoor", "food_category": "main_course", "food_type": "non_veg", "food_quantity": 1, "food_image": image44, "price": 459},
+  {"id": 45, "food_name": "Prawns fry", "food_category": "main_course", "food_type": "non_veg", "food_quantity": 1, "food_image": image45, "price": 986},
+   {"id": 46, "food_name": "Chicken Burger", "food_category": "burger", "food_type": "non_veg", "food_quantity": 1, "food_image": image46, "price": 599},
+   {"id": 47, "food_name": "Chicken Burger", "food_category": "burger", "food_type": "non_veg", "food_quantity": 1, "food_image": image47, "price": 499},
+   {"id": 48, "food_name": "Chicken Burger", "food_category": "burger", "food_type": "non_veg", "food_quantity": 1, "food_image": image48, "price": 399},
+   {"id": 49, "food_name": "Chicken Burger", "food_category": "burger", "food_type": "non_veg", "food_quantity": 1, "food_image": image49, "price": 899},
+   {"id": 50, "food_name": "Chicken Burger", "food_category": "burger", "food_type": "non_veg", "food_quantity": 1, "food_image": image50, "price": 999},
+  
+
+
+
+
 ];

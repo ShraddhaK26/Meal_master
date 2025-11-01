@@ -14,6 +14,9 @@ const Navbar = () => {
     }
   };
 
+
+ 
+
   return (
     <nav className="navbar">
       <div className="nav-container">
@@ -22,22 +25,25 @@ const Navbar = () => {
         <ul className="nav-links">
           <li><Link to="/">Template</Link></li>
           <li><Link to="/about">About</Link></li>
-          <li><Link to="/menu">Food Menu</Link></li>
-         <li><Link to="/book-table">Book Table</Link></li>
-
+          <li><Link to="/book-table">Book Table</Link></li>
         </ul>
 
         <div className="nav-icons">
           <Link to="/" className="icon-link">
             <i className="fa-solid fa-house"></i>
           </Link>
-
-          {/* 👤 User icon - opens signup/login/home based on auth */}
+<Link to="/manager/orders">
           <i
             className="fa-solid fa-user icon-link cursor-pointer"
-            onClick={handleUserClick}
-            title={isLoggedIn ? "Go to Home" : "Signup/Login"}
-          ></i>
+            
+          ></i >
+          </Link>
+         <i
+  className="fa-solid fa-hamburger icon-link cursor-pointer"
+  onClick={handleUserClick}
+  title={isLoggedIn ? "Go to Home" : "Signup/Login"}
+></i>
+
         </div>
       </div>
     </nav>

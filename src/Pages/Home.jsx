@@ -16,10 +16,10 @@ function Home() {
   const items = useSelector((state) => state.Card) || [];
   const navigate = useNavigate();
 
-  // Filter food items by search input
+  // --- Filter food items by search input ---
   useEffect(() => {
     if (input) {
-      const newList = food_items.filter(item =>
+      const newList = food_items.filter((item) =>
         item.food_name.toLowerCase().includes(input.toLowerCase())
       );
       setcate(newList);
@@ -28,17 +28,19 @@ function Home() {
     }
   }, [input, setcate]);
 
-  // Filter food items by category
+  // --- Filter by Category (case-insensitive) ---
   function filter(Category) {
-    if (Category === 'All') {
+    if (Category.toLowerCase() === 'all') {
       setcate(food_items);
     } else {
-      const newList = food_items.filter(item => item.food_category === Category);
+      const newList = food_items.filter(
+        (item) => item.food_category.toLowerCase() === Category.toLowerCase()
+      );
       setcate(newList);
     }
   }
 
-  // Cart totals
+  // --- Cart totals ---
   const subtotal = items.reduce((total, item) => total + item.price * item.qty, 0);
   const deliveryfee = 20;
   const taxes = +(subtotal * 0.5 / 100).toFixed(2);
@@ -48,7 +50,7 @@ function Home() {
     <div className="bg-slate-200 w-full min-h-screen relative">
       <Nav />
 
-      {/* Categories */}
+      {/* --- Categories --- */}
       {!input && (
         <div className="flex flex-wrap justify-center items-center gap-6 w-full mt-5">
           {Categories.map((item, index) => (
@@ -64,25 +66,29 @@ function Home() {
         </div>
       )}
 
-      {/* Food Cards */}
+      {/* --- Food Cards --- */}
       <div className="w-full flex flex-wrap gap-5 px-5 justify-center items-center pt-8 pb-8">
-        {cate.length > 0 ? cate.map((item, index) => (
-          <Card
-            key={index}
-            name={item.food_name}
-            image={item.food_image}
-            price={item.price}
-            id={item.id}
-            type={item.food_type}
-          />
-        )) : (
+        {cate && cate.length > 0 ? (
+          cate.map((item, index) => (
+            <Card
+              key={index}
+              name={item.food_name}
+              image={item.food_image}
+              price={item.price}
+              id={item.id}
+              type={item.food_type}
+            />
+          ))
+        ) : (
           <div className="text-green-500 text-2xl font-semibold pt-5">No Dish found</div>
         )}
       </div>
 
-      {/* Cart Sidebar */}
+      {/* --- Cart Sidebar --- */}
       <div
-        className={`w-full md:w-[40vw] h-full fixed top-0 right-0 bg-white shadow-xl p-6 flex flex-col items-center overflow-auto z-50 transition-transform duration-500 ${showCard ? 'translate-x-0' : 'translate-x-full'}`}
+        className={`w-full md:w-[40vw] h-full fixed top-0 right-0 bg-white shadow-xl p-6 flex flex-col items-center overflow-auto z-50 transition-transform duration-500 ${
+          showCard ? 'translate-x-0' : 'translate-x-full'
+        }`}
       >
         <header className="w-full flex justify-between items-center">
           <span className="text-green-400 text-[18px] font-semibold">Order items</span>
@@ -94,7 +100,7 @@ function Home() {
 
         {items.length > 0 ? (
           <>
-            {/* Cart Items */}
+            {/* --- Cart Items --- */}
             <div className="w-full mt-9 flex flex-col gap-8">
               {items.map((item, index) => (
                 <Card2
@@ -108,7 +114,7 @@ function Home() {
               ))}
             </div>
 
-            {/* Totals */}
+            {/* --- Totals --- */}
             <div className="w-full border-t-2 border-b-2 border-gray-400 mt-7 flex flex-col gap-2 p-8">
               <div className="flex justify-between items-center">
                 <span className="text-lg text-gray-600 font-semibold">Subtotal</span>
@@ -124,21 +130,21 @@ function Home() {
               </div>
             </div>
 
-            {/* Total */}
+            {/* --- Total --- */}
             <div className="w-full flex justify-between items-center p-9">
               <span className="text-2xl text-gray-600 font-semibold">Total</span>
               <span className="text-green-400 font-semibold text-2xl">Rs {total}-/</span>
             </div>
 
-            {/* Place Order Button */}
+            {/* --- Place Order Button --- */}
             <button
               className="w-[80%] p-3 rounded-lg text-white hover:bg-green-300 transition-all bg-green-500"
               onClick={() => {
                 if (items.length === 0) {
-                  toast.error("Cart is empty!");
+                  toast.error('Cart is empty!');
                 } else {
-                  setshowCard(false); // Close sidebar
-                  navigate('/order'); // Navigate to OrderPage
+                  setshowCard(false);
+                  navigate('/order');
                 }
               }}
             >

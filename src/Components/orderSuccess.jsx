@@ -57,6 +57,22 @@ function OrderSuccess() {
       return;
     }
 
+    // Create order object
+    const order = {
+      id: Date.now(),
+      customer: { name, email, address, pincode, contact },
+      items,
+      total,
+      date: new Date().toLocaleString(),
+    };
+
+    // Get existing orders from localStorage
+    const existingOrders = JSON.parse(localStorage.getItem('orders')) || [];
+    existingOrders.push(order);
+
+    // Save updated order list
+    localStorage.setItem('orders', JSON.stringify(existingOrders));
+
     toast.success('Order Placed Successfully!');
     setTimeout(() => {
       navigate('/home');

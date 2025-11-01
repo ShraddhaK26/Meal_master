@@ -1,24 +1,21 @@
-import React, { useState } from 'react';
-import { useSelector } from 'react-redux';
-import { RxCross2 } from 'react-icons/rx';
-import { useNavigate } from 'react-router-dom';
-import { ToastContainer, toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import React, { useState } from "react";
+import { useSelector } from "react-redux";
+import { RxCross2 } from "react-icons/rx";
+import { useNavigate } from "react-router-dom";
+import { ToastContainer, toast } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 function OrderPage() {
   const items = useSelector((state) => state.Card) || [];
   const navigate = useNavigate();
 
-  // --- State for showing form ---
   const [showForm, setShowForm] = useState(false);
-
-  // --- State for form inputs ---
   const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    address: '',
-    pincode: '',
-    contact: '',
+    name: "",
+    email: "",
+    address: "",
+    pincode: "",
+    contact: "",
   });
 
   // --- Price calculations ---
@@ -36,13 +33,11 @@ function OrderPage() {
     );
   }
 
-  // --- Step 1: When user clicks confirm order ---
   const handleConfirmOrder = () => {
-    toast.info('Please fill in your delivery details to proceed 📝');
+    toast.info("Please fill in your delivery details to proceed 📝");
     setShowForm(true);
   };
 
-  // --- Step 2: Handle form input change ---
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
@@ -51,20 +46,35 @@ function OrderPage() {
     }));
   };
 
-  // --- Step 3: Handle form submission ---
+  // --- When form is submitted ---
   const handleSubmit = (e) => {
     e.preventDefault();
     const { name, email, address, pincode, contact } = formData;
 
     if (!name || !email || !address || !pincode || !contact) {
-      toast.error('⚠️ Please fill all the fields!');
+      toast.error("⚠️ Please fill all the fields!");
       return;
     }
 
-    toast.success('✅ Order Placed Successfully!');
+    const newOrder = {
+      id: Date.now(),
+      customer: { name, email, address, contact },
+      items: items,
+      total,
+      date: new Date().toLocaleString(),
+    };
+
+    // Save to localStorage
+    const existingOrders = JSON.parse(localStorage.getItem("orders")) || [];
+    const updatedOrders = [...existingOrders, newOrder];
+    localStorage.setItem("orders", JSON.stringify(updatedOrders));
+
+    toast.success("✅ Order Placed Successfully!");
+
+    // Navigate to Manager Order Page
     setTimeout(() => {
-      navigate('/order-success');
-    }, 2000);
+      navigate("/manager/order");
+    }, 1500);
   };
 
   return (
@@ -82,16 +92,24 @@ function OrderPage() {
       <div className="bg-white rounded-xl shadow-lg p-6 flex flex-col gap-4">
         {items.map((item) => (
           <div key={item.id} className="flex items-center gap-4 border-b pb-2">
-            <img src={item.image} alt={item.name} className="w-20 h-20 object-cover rounded-md" />
+            <img
+              src={item.image}
+              alt={item.name}
+              className="w-20 h-20 object-cover rounded-md"
+            />
             <div className="flex flex-col flex-1">
               <span className="text-lg font-semibold">{item.name}</span>
-              <span className="text-green-500">Rs {item.price} x {item.qty}</span>
+              <span className="text-green-500">
+                Rs {item.price} × {item.qty}
+              </span>
             </div>
-            <div className="text-lg font-bold text-gray-700">Rs {item.price * item.qty}-/</div>
+            <div className="text-lg font-bold text-gray-700">
+              Rs {item.price * item.qty}-/
+            </div>
           </div>
         ))}
 
-        {/* Total Calculation */}
+        {/* Total Section */}
         <div className="mt-4 border-t pt-4 flex flex-col gap-2">
           <div className="flex justify-between">
             <span className="font-semibold">Subtotal:</span>
@@ -111,7 +129,7 @@ function OrderPage() {
           </div>
         </div>
 
-        {/* Confirm Order Button */}
+        {/* Confirm Button */}
         {!showForm && (
           <button
             className="w-full mt-6 p-3 rounded-lg text-white bg-green-500 hover:bg-green-600 transition-all font-semibold"
@@ -127,7 +145,9 @@ function OrderPage() {
             onSubmit={handleSubmit}
             className="mt-6 flex flex-col gap-4 bg-slate-100 p-5 rounded-xl shadow-inner"
           >
-            <h2 className="text-xl font-bold text-green-600 mb-2">Delivery Details</h2>
+            <h2 className="text-xl font-bold text-green-600 mb-2">
+              Delivery Details
+            </h2>
 
             <input
               type="text"
@@ -137,7 +157,6 @@ function OrderPage() {
               onChange={handleChange}
               className="p-2 border rounded-md focus:outline-green-400"
             />
-
             <input
               type="email"
               name="email"
@@ -146,7 +165,6 @@ function OrderPage() {
               onChange={handleChange}
               className="p-2 border rounded-md focus:outline-green-400"
             />
-
             <textarea
               name="address"
               placeholder="Full Address"
@@ -155,7 +173,6 @@ function OrderPage() {
               rows="3"
               className="p-2 border rounded-md focus:outline-green-400 resize-none"
             ></textarea>
-
             <input
               type="text"
               name="pincode"
@@ -164,7 +181,6 @@ function OrderPage() {
               onChange={handleChange}
               className="p-2 border rounded-md focus:outline-green-400"
             />
-
             <input
               type="text"
               name="contact"
