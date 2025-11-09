@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { RxCross2 } from "react-icons/rx";
 import { useNavigate } from "react-router-dom";
@@ -18,13 +18,19 @@ function OrderPage() {
     contact: "",
   });
 
-  // --- Price calculations ---
+  useEffect(() => {
+    const notification = JSON.parse(localStorage.getItem("customerNotification"));
+    if (notification) {
+      toast.error(notification.message);
+      localStorage.removeItem("customerNotification");
+    }
+  }, []);
+
   const subtotal = items.reduce((total, item) => total + item.price * item.qty, 0);
   const deliveryfee = 20;
   const taxes = +(subtotal * 0.5 / 100).toFixed(2);
   const total = Math.floor(subtotal + deliveryfee + taxes);
 
-  // --- Handle empty cart ---
   if (items.length === 0) {
     return (
       <div className="flex justify-center items-center h-screen">
@@ -34,52 +40,41 @@ function OrderPage() {
   }
 
   const handleConfirmOrder = () => {
-    toast.info("Please fill in your delivery details to proceed 📝");
+    toast.info("Please fill in your delivery details 📝");
     setShowForm(true);
   };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  // --- When form is submitted ---
   const handleSubmit = (e) => {
     e.preventDefault();
     const { name, email, address, pincode, contact } = formData;
 
     if (!name || !email || !address || !pincode || !contact) {
-      toast.error("⚠️ Please fill all the fields!");
+      toast.error("⚠️ Please fill all fields!");
       return;
     }
 
     const newOrder = {
       id: Date.now(),
       customer: { name, email, address, contact },
-      items: items,
+      items,
       total,
       date: new Date().toLocaleString(),
     };
 
-    // Save to localStorage
     const existingOrders = JSON.parse(localStorage.getItem("orders")) || [];
-    const updatedOrders = [...existingOrders, newOrder];
-    localStorage.setItem("orders", JSON.stringify(updatedOrders));
+    localStorage.setItem("orders", JSON.stringify([...existingOrders, newOrder]));
 
     toast.success("✅ Order Placed Successfully!");
-
-    // Navigate to Manager Order Page
-    setTimeout(() => {
-      navigate("/manager/order");
-    }, 1500);
+    setTimeout(() => navigate("/manager/order"), 1500);
   };
 
   return (
     <div className="bg-slate-200 min-h-screen p-6">
-      {/* Header */}
       <header className="flex justify-between items-center mb-6">
         <h1 className="text-3xl font-bold text-green-500">Order Summary</h1>
         <RxCross2
@@ -88,20 +83,13 @@ function OrderPage() {
         />
       </header>
 
-      {/* Order Items */}
       <div className="bg-white rounded-xl shadow-lg p-6 flex flex-col gap-4">
         {items.map((item) => (
           <div key={item.id} className="flex items-center gap-4 border-b pb-2">
-            <img
-              src={item.image}
-              alt={item.name}
-              className="w-20 h-20 object-cover rounded-md"
-            />
+            <img src={item.image} alt={item.name} className="w-20 h-20 object-cover rounded-md" />
             <div className="flex flex-col flex-1">
               <span className="text-lg font-semibold">{item.name}</span>
-              <span className="text-green-500">
-                Rs {item.price} × {item.qty}
-              </span>
+              <span className="text-green-500">Rs {item.price} × {item.qty}</span>
             </div>
             <div className="text-lg font-bold text-gray-700">
               Rs {item.price * item.qty}-/
@@ -109,7 +97,6 @@ function OrderPage() {
           </div>
         ))}
 
-        {/* Total Section */}
         <div className="mt-4 border-t pt-4 flex flex-col gap-2">
           <div className="flex justify-between">
             <span className="font-semibold">Subtotal:</span>
@@ -129,7 +116,6 @@ function OrderPage() {
           </div>
         </div>
 
-        {/* Confirm Button */}
         {!showForm && (
           <button
             className="w-full mt-6 p-3 rounded-lg text-white bg-green-500 hover:bg-green-600 transition-all font-semibold"
@@ -139,7 +125,6 @@ function OrderPage() {
           </button>
         )}
 
-        {/* Delivery Form */}
         {showForm && (
           <form
             onSubmit={handleSubmit}
@@ -149,46 +134,17 @@ function OrderPage() {
               Delivery Details
             </h2>
 
-            <input
-              type="text"
-              name="name"
-              placeholder="Full Name"
-              value={formData.name}
-              onChange={handleChange}
-              className="p-2 border rounded-md focus:outline-green-400"
-            />
-            <input
-              type="email"
-              name="email"
-              placeholder="Email Address"
-              value={formData.email}
-              onChange={handleChange}
-              className="p-2 border rounded-md focus:outline-green-400"
-            />
-            <textarea
-              name="address"
-              placeholder="Full Address"
-              value={formData.address}
-              onChange={handleChange}
-              rows="3"
-              className="p-2 border rounded-md focus:outline-green-400 resize-none"
-            ></textarea>
-            <input
-              type="text"
-              name="pincode"
-              placeholder="Pincode"
-              value={formData.pincode}
-              onChange={handleChange}
-              className="p-2 border rounded-md focus:outline-green-400"
-            />
-            <input
-              type="text"
-              name="contact"
-              placeholder="Contact Number"
-              value={formData.contact}
-              onChange={handleChange}
-              className="p-2 border rounded-md focus:outline-green-400"
-            />
+            {["name", "email", "address", "pincode", "contact"].map((field) => (
+              <input
+                key={field}
+                name={field}
+                type={field === "email" ? "email" : "text"}
+                placeholder={field.charAt(0).toUpperCase() + field.slice(1)}
+                value={formData[field]}
+                onChange={handleChange}
+                className="p-2 border rounded-md focus:outline-green-400"
+              />
+            ))}
 
             <button
               type="submit"

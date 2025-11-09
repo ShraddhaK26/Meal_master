@@ -94,7 +94,7 @@ export const food_items = [
   {"id": 36, "food_name": "mix Soup", "food_category": "soups", "food_type": "veg", "food_quantity": 1, "food_image": image36, "price": 299},
   {"id": 37, "food_name": "Corn Soup", "food_category": "soups", "food_type": "veg", "food_quantity": 1, "food_image": image37, "price": 299},
   {"id": 38, "food_name": "Tomato Soup", "food_category": "soups", "food_type": "veg", "food_quantity": 1, "food_image": image38, "price": 299},
-  {"id": 39, "food_name": "Chiken Soup", "food_category": "soups", "food_type": "veg", "food_quantity": 1, "food_image": image39, "price": 299},
+  {"id": 39, "food_name": "Chiken Soup", "food_category": "soups", "food_type": "non_veg", "food_quantity": 1, "food_image": image39, "price": 299},
   {"id": 40, "food_name": "Mix Soup", "food_category": "soups", "food_type": "veg", "food_quantity": 1, "food_image": image40, "price": 299},
   {"id": 41, "food_name": "M<ashrooms ", "food_category": "main_course", "food_type": "non_veg", "food_quantity": 1, "food_image": image41, "price": 1099},
   {"id": 42, "food_name": "Paneer", "food_category": "main_course", "food_type": "non_veg", "food_quantity": 1, "food_image": image42, "price":522},
