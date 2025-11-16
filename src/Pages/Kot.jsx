@@ -1,0 +1,210 @@
+import React, { useEffect, useState, useCallback } from "react";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+
+/**
+ * KOT (Kitchen Order Ticket)
+ * - Login: vishwajeet / 12345
+ * - Accept/Decline modifies same localStorage 'orders' and dispatches 'ordersUpdated'
+ * - Listens to 'ordersUpdated' and 'storage' so this view and Manager sync instantly
+ */
+function KOT() {
+  const [orders, setOrders] = useState([]);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [credentials, setCredentials] = useState({
+    username: "",
+    password: "",
+  });
+
+  // load orders (callback for reuse)
+  const loadOrders = useCallback(() => {
+    const stored = JSON.parse(localStorage.getItem("orders")) || [];
+    setOrders(stored);
+  }, []);
+
+  useEffect(() => {
+    loadOrders();
+
+    const onOrdersUpdated = () => loadOrders();
+    const onStorage = (e) => {
+      if (e.key === "orders") loadOrders();
+    };
+
+    window.addEventListener("ordersUpdated", onOrdersUpdated);
+    window.addEventListener("storage", onStorage);
+
+    return () => {
+      window.removeEventListener("ordersUpdated", onOrdersUpdated);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, [loadOrders]);
+
+  const handleLogin = (e) => {
+    e.preventDefault();
+    const { username, password } = credentials;
+    if (username === "vishwajeet" && password === "12345") {
+      toast.success("Login successful!");
+      setIsAuthenticated(true);
+    } else {
+      toast.error("Invalid username or password!");
+    }
+  };
+
+  const persistAndNotify = (updatedOrders) => {
+    localStorage.setItem("orders", JSON.stringify(updatedOrders));
+    localStorage.setItem("orders_lastUpdated", Date.now().toString());
+    window.dispatchEvent(new CustomEvent("ordersUpdated"));
+  };
+
+  const handleAccept = (id) => {
+    const updated = orders.map((o) => (o.id === id ? { ...o, status: "accepted" } : o));
+    setOrders(updated);
+    persistAndNotify(updated);
+    toast.success("Order Accepted!");
+  };
+
+  const handleDecline = (id) => {
+    const updated = orders.map((o) => (o.id === id ? { ...o, status: "declined" } : o));
+    setOrders(updated);
+    // optionally set customerNotification too
+    const declined = updated.find((o) => o.id === id);
+    if (declined) {
+      localStorage.setItem(
+        "customerNotification",
+        JSON.stringify({
+          message: `Sorry ${declined.customer.name}, your order for ${declined.items
+            .map((i) => i.name)
+            .join(", ")} is not available.`,
+          date: new Date().toLocaleString(),
+        })
+      );
+    }
+    persistAndNotify(updated);
+    toast.error("Order Declined!");
+  };
+
+  if (!isAuthenticated) {
+    return (
+      <div className="flex justify-center items-center h-screen bg-gray-100">
+        <form
+          onSubmit={handleLogin}
+          className="bg-white p-6 shadow-lg rounded-lg w-[350px]"
+        >
+          <h2 className="text-2xl text-green-600 text-center font-bold mb-4">
+            KOT Login
+          </h2>
+
+          <input
+            type="text"
+            placeholder="Username"
+            value={credentials.username}
+            onChange={(e) =>
+              setCredentials({ ...credentials, username: e.target.value })
+            }
+            className="w-full mb-3 p-2 border rounded-md"
+            required
+          />
+
+          <input
+            type="password"
+            placeholder="Password"
+            value={credentials.password}
+            onChange={(e) =>
+              setCredentials({ ...credentials, password: e.target.value })
+            }
+            className="w-full mb-4 p-2 border rounded-md"
+            required
+          />
+
+          <button
+            type="submit"
+            className="w-full bg-green-600 text-white py-2 rounded-md"
+          >
+            Login
+          </button>
+          <ToastContainer position="top-center" autoClose={1200} />
+        </form>
+      </div>
+    );
+  }
+
+  if (orders.length === 0) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <h2 className="text-2xl font-semibold text-gray-500">
+          No KOT Orders Found
+        </h2>
+      </div>
+    );
+  }
+
+  return (
+    <div className="p-6 bg-gray-100 min-h-screen">
+      <h1 className="text-3xl font-bold text-green-600 text-center mb-6">
+        🧾 KOT (Kitchen Order Ticket)
+      </h1>
+
+      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {orders.map((order) => (
+          <div
+            key={order.id}
+            className={`p-4 shadow rounded-lg border-l-4 bg-white ${
+              order.status === "accepted"
+                ? "border-green-500 bg-green-50"
+                : order.status === "declined"
+                ? "border-red-500 bg-red-50"
+                : "border-blue-500"
+            }`}
+          >
+            <h2 className="text-lg font-bold text-gray-700">
+              Customer: {order.customer.name}
+            </h2>
+            <p className="text-gray-600">
+              <strong>Contact:</strong> {order.customer.contact}
+            </p>
+
+            <h3 className="font-semibold text-gray-800 mt-3">Menu Items:</h3>
+            <ul className="list-disc ml-5 text-gray-700">
+              {order.items.map((item) => (
+                <li key={item.id}>
+                  {item.name} × {item.qty}
+                </li>
+              ))}
+            </ul>
+
+            <div className="flex gap-3 mt-4">
+              {order.status === "accepted" ? (
+                <button className="bg-green-600 text-white px-4 py-2 rounded-md w-full">
+                  ✔ Accepted
+                </button>
+              ) : order.status === "declined" ? (
+                <button className="bg-red-600 text-white px-4 py-2 rounded-md w-full">
+                  ✖ Declined
+                </button>
+              ) : (
+                <>
+                  <button
+                    onClick={() => handleAccept(order.id)}
+                    className="bg-green-500 text-white px-4 py-2 rounded-md w-full"
+                  >
+                    Accept
+                  </button>
+                  <button
+                    onClick={() => handleDecline(order.id)}
+                    className="bg-red-500 text-white px-4 py-2 rounded-md w-full"
+                  >
+                    Decline
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <ToastContainer position="top-center" autoClose={1200} />
+    </div>
+  );
+}
+
+export default KOT;

@@ -1,22 +1,47 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
+/**
+ * ManagerOrderList
+ * - Login: vishu / 12345
+ * - Accept -> sets status = "accepted"
+ * - Decline -> sets status = "declined" + stores customerNotification
+ * - Emits 'ordersUpdated' CustomEvent after modifying localStorage so other components update
+ */
 function ManagerOrderList() {
   const [orders, setOrders] = useState([]);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [credentials, setCredentials] = useState({ username: "", password: "" });
   const [selectedOrder, setSelectedOrder] = useState(null);
 
-  useEffect(() => {
-    const storedOrders = JSON.parse(localStorage.getItem("orders")) || [];
-    setOrders(storedOrders);
+  // Load orders from localStorage
+  const loadOrders = useCallback(() => {
+    const stored = JSON.parse(localStorage.getItem("orders")) || [];
+    setOrders(stored);
   }, []);
+
+  useEffect(() => {
+    loadOrders();
+
+    // listen for updates from other components/tabs
+    const onOrdersUpdated = () => loadOrders();
+    const onStorage = (e) => {
+      if (e.key === "orders") loadOrders();
+    };
+
+    window.addEventListener("ordersUpdated", onOrdersUpdated);
+    window.addEventListener("storage", onStorage);
+
+    return () => {
+      window.removeEventListener("ordersUpdated", onOrdersUpdated);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, [loadOrders]);
 
   const handleLogin = (e) => {
     e.preventDefault();
     const { username, password } = credentials;
-
     if (username === "vishu" && password === "12345") {
       toast.success("Login successful!");
       setIsAuthenticated(true);
@@ -25,38 +50,44 @@ function ManagerOrderList() {
     }
   };
 
-  // ✅ Confirm Order
-  const handleConfirm = (id) => {
-    const updatedOrders = orders.map((order) =>
-      order.id === id ? { ...order, status: "confirmed" } : order
-    );
-    setOrders(updatedOrders);
+  // Update localStorage + dispatch update event
+  const persistAndNotify = (updatedOrders) => {
     localStorage.setItem("orders", JSON.stringify(updatedOrders));
-    toast.success("✅ Order confirmed!");
+    // also write a timestamp to trigger storage in other tabs (optional)
+    localStorage.setItem("orders_lastUpdated", Date.now().toString());
+    // Custom event for same-tab components
+    window.dispatchEvent(new CustomEvent("ordersUpdated"));
   };
 
-  // ✅ Decline Order (mark declined + notify customer)
-  const handleDecline = (id) => {
-    const updatedOrders = orders.map((order) => {
-      if (order.id === id) {
-        // Save decline message for customer
-        localStorage.setItem(
-          "customerNotification",
-          JSON.stringify({
-            message: `Sorry ${order.customer.name}, your order for ${order.items
-              .map((item) => item.name)
-              .join(", ")} is not available.`,
-            date: new Date().toLocaleString(),
-          })
-        );
-        return { ...order, status: "declined" };
-      }
-      return order;
-    });
+  const handleAccept = (id) => {
+    const updated = orders.map((o) =>
+      o.id === id ? { ...o, status: "accepted" } : o
+    );
+    setOrders(updated);
+    persistAndNotify(updated);
+    toast.success("✅ Order accepted");
+  };
 
-    setOrders(updatedOrders);
-    localStorage.setItem("orders", JSON.stringify(updatedOrders));
-    toast.error("❌ Order declined and customer notified!");
+  const handleDecline = (id) => {
+    const updated = orders.map((o) =>
+      o.id === id ? { ...o, status: "declined" } : o
+    );
+    // save a customer notification so customer page can show it later
+    const declinedOrder = updated.find((o) => o.id === id);
+    if (declinedOrder) {
+      localStorage.setItem(
+        "customerNotification",
+        JSON.stringify({
+          message: `Sorry ${declinedOrder.customer.name}, your order for ${declinedOrder.items
+            .map((i) => i.name)
+            .join(", ")} is not available.`,
+          date: new Date().toLocaleString(),
+        })
+      );
+    }
+    setOrders(updated);
+    persistAndNotify(updated);
+    toast.error("❌ Order declined and customer notified");
   };
 
   const handleViewSummary = (order) => setSelectedOrder(order);
@@ -127,7 +158,7 @@ function ManagerOrderList() {
   return (
     <div className="p-8 bg-gray-100 min-h-screen">
       <h1 className="text-3xl font-bold text-green-600 mb-6 text-center">
-        🍽️ Order List
+        🍽️ Manager — Order List
       </h1>
 
       <div className="overflow-x-auto bg-white shadow-lg rounded-lg p-6">
@@ -136,9 +167,7 @@ function ManagerOrderList() {
             <tr className="bg-green-500 text-white text-left">
               <th className="p-3">#</th>
               <th className="p-3">Customer Name</th>
-              <th className="p-3">Email</th>
               <th className="p-3">Contact</th>
-              <th className="p-3">Address</th>
               <th className="p-3">Total (₹)</th>
               <th className="p-3">Date</th>
               <th className="p-3 text-center">Actions</th>
@@ -150,7 +179,7 @@ function ManagerOrderList() {
               <tr
                 key={order.id}
                 className={`border-b transition ${
-                  order.status === "confirmed"
+                  order.status === "accepted"
                     ? "bg-green-50 border-l-4 border-green-500"
                     : order.status === "declined"
                     ? "bg-red-50 border-l-4 border-red-500"
@@ -159,15 +188,13 @@ function ManagerOrderList() {
               >
                 <td className="p-3">{index + 1}</td>
                 <td className="p-3 font-semibold">{order.customer.name}</td>
-                <td className="p-3">{order.customer.email}</td>
                 <td className="p-3">{order.customer.contact}</td>
-                <td className="p-3">{order.customer.address}</td>
                 <td className="p-3 font-bold text-green-600">₹{order.total}</td>
                 <td className="p-3 text-gray-500">{order.date}</td>
                 <td className="p-3 text-center space-x-2">
-                  {order.status === "confirmed" ? (
+                  {order.status === "accepted" ? (
                     <span className="text-green-600 font-semibold text-sm bg-green-100 px-3 py-1 rounded-md">
-                      ✅ Confirmed
+                      ✅ Accepted
                     </span>
                   ) : order.status === "declined" ? (
                     <span className="text-red-600 font-semibold text-sm bg-red-100 px-3 py-1 rounded-md">
@@ -176,10 +203,10 @@ function ManagerOrderList() {
                   ) : (
                     <>
                       <button
-                        onClick={() => handleConfirm(order.id)}
+                        onClick={() => handleAccept(order.id)}
                         className="bg-green-500 text-white px-4 py-2 rounded-md font-medium hover:bg-green-600"
                       >
-                        Confirm
+                        Accept
                       </button>
                       <button
                         onClick={() => handleDecline(order.id)}
@@ -202,10 +229,10 @@ function ManagerOrderList() {
         </table>
       </div>
 
-      {/* ✅ Order Summary Modal */}
+      {/* Order Summary Modal */}
       {selectedOrder && (
         <div className="fixed inset-0 bg-black bg-opacity-40 flex justify-center items-center z-50">
-          <div className="bg-white w-[400px] rounded-lg shadow-lg p-6 relative">
+          <div className="bg-white w-[420px] rounded-lg shadow-lg p-6 relative">
             <button
               onClick={handleCloseSummary}
               className="absolute top-2 right-2 text-gray-500 hover:text-gray-700 text-xl"
@@ -217,10 +244,15 @@ function ManagerOrderList() {
               Order Summary
             </h2>
 
-            <p><strong>Name:</strong> {selectedOrder.customer.name}</p>
-            <p><strong>Email:</strong> {selectedOrder.customer.email}</p>
-            <p><strong>Contact:</strong> {selectedOrder.customer.contact}</p>
-            <p><strong>Address:</strong> {selectedOrder.customer.address}</p>
+            <p>
+              <strong>Name:</strong> {selectedOrder.customer.name}
+            </p>
+            <p>
+              <strong>Contact:</strong> {selectedOrder.customer.contact}
+            </p>
+            <p>
+              <strong>Address:</strong> {selectedOrder.customer.address}
+            </p>
 
             <h3 className="mt-4 font-semibold text-gray-800 mb-2">Items:</h3>
             <ul className="list-disc list-inside text-sm text-gray-700">
@@ -238,7 +270,7 @@ function ManagerOrderList() {
         </div>
       )}
 
-      <ToastContainer position="top-center" autoClose={1500} />
+      <ToastContainer position="top-center" autoClose={1400} />
     </div>
   );
 }

@@ -8,18 +8,16 @@ const Navbar = () => {
 
   const handleUserClick = () => {
     if (isLoggedIn) {
-      navigate("/home"); // if already logged in → go to Home
+      navigate("/home");
     } else {
-      navigate("/signup"); // otherwise → open Signup
+      navigate("/signup");
     }
   };
-
-
- 
 
   return (
     <nav className="navbar">
       <div className="nav-container">
+
         <h2 className="logo">Meal Master</h2>
 
         <ul className="nav-links">
@@ -29,20 +27,27 @@ const Navbar = () => {
         </ul>
 
         <div className="nav-icons">
+
           <Link to="/" className="icon-link">
             <i className="fa-solid fa-house"></i>
           </Link>
-<Link to="/manager/orders">
-          <i
-            className="fa-solid fa-user icon-link cursor-pointer"
-            
-          ></i >
+
+          <Link to="/manager/orders" className="icon-link">
+            <i className="fa-solid fa-user"></i>
           </Link>
-         <i
-  className="fa-solid fa-hamburger icon-link cursor-pointer"
-  onClick={handleUserClick}
-  title={isLoggedIn ? "Go to Home" : "Signup/Login"}
-></i>
+
+          <i
+            className="fa-solid fa-hamburger icon-link cursor-pointer"
+            onClick={handleUserClick}
+            title={isLoggedIn ? "Go to Home" : "Signup/Login"}
+          ></i>
+
+          {/* CHEF → opens Kot.jsx */}
+     <Link to="/kot" className="icon-link">
+    <i class="fa-solid fa-kitchen-set"></i>
+</Link>
+
+
 
         </div>
       </div>

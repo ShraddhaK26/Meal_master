@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import { RxCross2 } from "react-icons/rx";
 import { useNavigate } from "react-router-dom";
 import { ToastContainer, toast } from "react-toastify";
@@ -7,34 +7,47 @@ import "react-toastify/dist/ReactToastify.css";
 
 function OrderPage() {
   const items = useSelector((state) => state.Card) || [];
+  const dispatch = useDispatch();
   const navigate = useNavigate();
 
   const [showForm, setShowForm] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState("");
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     address: "",
     pincode: "",
     contact: "",
+    upiId: "",
+    cardNumber: "",
+    bankName: "",
   });
 
   useEffect(() => {
-    const notification = JSON.parse(localStorage.getItem("customerNotification"));
+    const notification = JSON.parse(
+      localStorage.getItem("customerNotification")
+    );
     if (notification) {
       toast.error(notification.message);
       localStorage.removeItem("customerNotification");
     }
   }, []);
 
-  const subtotal = items.reduce((total, item) => total + item.price * item.qty, 0);
+  const subtotal = items.reduce(
+    (total, item) => total + item.price * item.qty,
+    0
+  );
   const deliveryfee = 20;
-  const taxes = +(subtotal * 0.5 / 100).toFixed(2);
+  const taxes = +((subtotal * 0.5) / 100).toFixed(2);
   const total = Math.floor(subtotal + deliveryfee + taxes);
 
   if (items.length === 0) {
     return (
       <div className="flex justify-center items-center h-screen">
-        <h2 className="text-2xl text-gray-500 font-semibold">Your Cart is Empty</h2>
+        <h2 className="text-2xl text-gray-500 font-semibold">
+          Your Cart is Empty
+        </h2>
       </div>
     );
   }
@@ -49,18 +62,57 @@ function OrderPage() {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
+  const validatePayment = () => {
+    if (!paymentMethod) {
+      toast.error("⚠️ Please select a payment method!");
+      return false;
+    }
+
+    if (paymentMethod === "upi" && !formData.upiId) {
+      toast.error("⚠️ Please enter your UPI ID!");
+      return false;
+    }
+
+    if (paymentMethod === "card" && !formData.cardNumber) {
+      toast.error("⚠️ Please enter your Card Number!");
+      return false;
+    }
+
+    if (paymentMethod === "netbanking" && !formData.bankName) {
+      toast.error("⚠️ Please select your Bank!");
+      return false;
+    }
+
+    return true;
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
+
     const { name, email, address, pincode, contact } = formData;
 
     if (!name || !email || !address || !pincode || !contact) {
-      toast.error("⚠️ Please fill all fields!");
+      toast.error("⚠️ Please fill all delivery fields!");
       return;
     }
 
+    if (!validatePayment()) return;
+
     const newOrder = {
       id: Date.now(),
-      customer: { name, email, address, contact },
+      status: "pending",
+      customer: {
+        name,
+        email,
+        address,
+        contact,
+      },
+      paymentMethod,
+      paymentDetails: {
+        upiId: formData.upiId,
+        cardNumber: formData.cardNumber,
+        bankName: formData.bankName,
+      },
       items,
       total,
       date: new Date().toLocaleString(),
@@ -70,7 +122,12 @@ function OrderPage() {
     localStorage.setItem("orders", JSON.stringify([...existingOrders, newOrder]));
 
     toast.success("✅ Order Placed Successfully!");
-    setTimeout(() => navigate("/manager/order"), 1500);
+
+    // Clear cart from Redux
+    dispatch({ type: "EMPTY_CART" });
+
+    // Redirect to main template page after 1 sec
+    setTimeout(() => navigate("/"), 1000);
   };
 
   return (
@@ -86,10 +143,16 @@ function OrderPage() {
       <div className="bg-white rounded-xl shadow-lg p-6 flex flex-col gap-4">
         {items.map((item) => (
           <div key={item.id} className="flex items-center gap-4 border-b pb-2">
-            <img src={item.image} alt={item.name} className="w-20 h-20 object-cover rounded-md" />
+            <img
+              src={item.image}
+              alt={item.name}
+              className="w-20 h-20 object-cover rounded-md"
+            />
             <div className="flex flex-col flex-1">
               <span className="text-lg font-semibold">{item.name}</span>
-              <span className="text-green-500">Rs {item.price} × {item.qty}</span>
+              <span className="text-green-500">
+                Rs {item.price} × {item.qty}
+              </span>
             </div>
             <div className="text-lg font-bold text-gray-700">
               Rs {item.price * item.qty}-/
@@ -146,9 +209,96 @@ function OrderPage() {
               />
             ))}
 
+            <h2 className="text-xl font-bold text-green-600 mt-4">
+              Payment Method
+            </h2>
+
+            <div className="flex flex-col gap-2">
+              <label className="flex items-center gap-2">
+                <input
+                  type="radio"
+                  name="payment"
+                  value="cod"
+                  checked={paymentMethod === "cod"}
+                  onChange={(e) => setPaymentMethod(e.target.value)}
+                />
+                Cash on Delivery (COD)
+              </label>
+
+              <label className="flex items-center gap-2">
+                <input
+                  type="radio"
+                  name="payment"
+                  value="upi"
+                  checked={paymentMethod === "upi"}
+                  onChange={(e) => setPaymentMethod(e.target.value)}
+                />
+                UPI Payment
+              </label>
+
+              {paymentMethod === "upi" && (
+                <input
+                  name="upiId"
+                  type="text"
+                  placeholder="Enter UPI ID (e.g. abc@upi)"
+                  value={formData.upiId}
+                  onChange={handleChange}
+                  className="p-2 border rounded-md"
+                />
+              )}
+
+              <label className="flex items-center gap-2">
+                <input
+                  type="radio"
+                  name="payment"
+                  value="card"
+                  checked={paymentMethod === "card"}
+                  onChange={(e) => setPaymentMethod(e.target.value)}
+                />
+                Debit / Credit Card
+              </label>
+
+              {paymentMethod === "card" && (
+                <input
+                  name="cardNumber"
+                  type="text"
+                  placeholder="Enter Card Number"
+                  value={formData.cardNumber}
+                  onChange={handleChange}
+                  className="p-2 border rounded-md"
+                />
+              )}
+
+              <label className="flex items-center gap-2">
+                <input
+                  type="radio"
+                  name="payment"
+                  value="netbanking"
+                  checked={paymentMethod === "netbanking"}
+                  onChange={(e) => setPaymentMethod(e.target.value)}
+                />
+                Net Banking
+              </label>
+
+              {paymentMethod === "netbanking" && (
+                <select
+                  name="bankName"
+                  value={formData.bankName}
+                  onChange={handleChange}
+                  className="p-2 border rounded-md"
+                >
+                  <option value="">Select Bank</option>
+                  <option value="SBI">SBI</option>
+                  <option value="HDFC">HDFC</option>
+                  <option value="ICICI">ICICI</option>
+                  <option value="AXIS">AXIS</option>
+                </select>
+              )}
+            </div>
+
             <button
               type="submit"
-              className="w-full mt-2 p-3 rounded-lg text-white bg-green-500 hover:bg-green-600 transition-all font-semibold"
+              className="w-full mt-4 p-3 rounded-lg text-white bg-green-500 hover:bg-green-600 transition-all font-semibold"
             >
               Submit Order
             </button>
