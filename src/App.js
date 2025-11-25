@@ -10,7 +10,8 @@ import Footer from "./Pages/Footer";
 import Template from "./Pages/Template";
 import BookTable from "./Pages/BookTable";
 import ManagerOrderList from "./Components/ManagerOrderList";
-import Kot from "./Pages/Kot"; // ✅ FIXED IMPORT
+import Kot from "./Pages/Kot";
+import RevenueChart from "./Pages/RevenueChart";   // <-- NEW PAGE
 
 // Protected Route
 const ProtectedRoute = ({ children }) => {
@@ -81,7 +82,7 @@ function App() {
           }
         />
 
-        {/* Manager */}
+        {/* Manager Orders */}
         <Route
           path="/manager/orders"
           element={
@@ -95,7 +96,7 @@ function App() {
           }
         />
 
-        {/* KOT PAGE */}
+        {/* KOT */}
         <Route
           path="/kot"
           element={
@@ -109,8 +110,23 @@ function App() {
           }
         />
 
-        {/* Redirect any unknown page */}
+        {/* ⭐ NEW REVENUE REPORT PAGE */}
+        <Route
+          path="/revenue"
+          element={
+            <ProtectedRoute>
+              <>
+                <Navbar />
+                <RevenueChart />  
+                <Footer />
+              </>
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Redirect unknown pages */}
         <Route path="*" element={<Navigate to="/" replace />} />
+
       </Routes>
     </Router>
   );

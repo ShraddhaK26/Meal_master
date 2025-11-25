@@ -6,7 +6,6 @@ import "react-toastify/dist/ReactToastify.css";
  * KOT (Kitchen Order Ticket)
  * - Login: vishwajeet / 12345
  * - Accept/Decline modifies same localStorage 'orders' and dispatches 'ordersUpdated'
- * - Listens to 'ordersUpdated' and 'storage' so this view and Manager sync instantly
  */
 function KOT() {
   const [orders, setOrders] = useState([]);
@@ -16,10 +15,18 @@ function KOT() {
     password: "",
   });
 
-  // load orders (callback for reuse)
+  // Load Orders
   const loadOrders = useCallback(() => {
     const stored = JSON.parse(localStorage.getItem("orders")) || [];
-    setOrders(stored);
+
+    // Filter orders for ONLY TODAY
+    const today = new Date().toLocaleDateString();
+    const todaysOrders = stored.filter((o) => {
+      const orderDate = new Date(o.date).toLocaleDateString();
+      return orderDate === today;
+    });
+
+    setOrders(todaysOrders);
   }, []);
 
   useEffect(() => {
@@ -39,10 +46,11 @@ function KOT() {
     };
   }, [loadOrders]);
 
+  // Login
   const handleLogin = (e) => {
     e.preventDefault();
     const { username, password } = credentials;
-    if (username === "vishwajeet" && password === "12345") {
+    if (username === "shraddha" && password === "12345") {
       toast.success("Login successful!");
       setIsAuthenticated(true);
     } else {
@@ -50,9 +58,14 @@ function KOT() {
     }
   };
 
+  // Logout (Reset auth)
+  const handleLogout = () => {
+    setIsAuthenticated(false);
+    toast.info("Logged out successfully!");
+  };
+
   const persistAndNotify = (updatedOrders) => {
     localStorage.setItem("orders", JSON.stringify(updatedOrders));
-    localStorage.setItem("orders_lastUpdated", Date.now().toString());
     window.dispatchEvent(new CustomEvent("ordersUpdated"));
   };
 
@@ -66,7 +79,6 @@ function KOT() {
   const handleDecline = (id) => {
     const updated = orders.map((o) => (o.id === id ? { ...o, status: "declined" } : o));
     setOrders(updated);
-    // optionally set customerNotification too
     const declined = updated.find((o) => o.id === id);
     if (declined) {
       localStorage.setItem(
@@ -83,6 +95,7 @@ function KOT() {
     toast.error("Order Declined!");
   };
 
+  // AUTH SCREEN
   if (!isAuthenticated) {
     return (
       <div className="flex justify-center items-center h-screen bg-gray-100">
@@ -128,21 +141,32 @@ function KOT() {
     );
   }
 
+  // NO ORDERS
   if (orders.length === 0) {
     return (
-      <div className="flex justify-center items-center h-screen">
+      <div className="flex flex-col justify-center items-center h-screen bg-gray-100">
+        <button onClick={handleLogout} className="mb-4 bg-red-600 text-white px-4 py-2 rounded-md">
+          Logout
+        </button>
         <h2 className="text-2xl font-semibold text-gray-500">
-          No KOT Orders Found
+          No Orders for Today
         </h2>
       </div>
     );
   }
 
+  // MAIN VIEW
   return (
     <div className="p-6 bg-gray-100 min-h-screen">
-      <h1 className="text-3xl font-bold text-green-600 text-center mb-6">
-        🧾 KOT (Kitchen Order Ticket)
-      </h1>
+      {/* TOP SECTION */}
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="text-3xl font-bold text-green-600">
+          🧾 Today's KOT Orders
+        </h1>
+        <button onClick={handleLogout} className="bg-red-600 text-white px-4 py-2 rounded-md">
+          Logout
+        </button>
+      </div>
 
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
         {orders.map((order) => (

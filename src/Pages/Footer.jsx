@@ -7,7 +7,7 @@ const Footer = () => {
       <div className="footer-top">
         <div className="footer-info">
           <h3>Meal Master</h3>
-          <p>Email: vishwajeet@gmail.com</p>
+          <p>Email: shraddhakupekar@gmail.com</p>
           <p>Contact: 7745014828</p>
           <p>Gadhinglaj, Kolhapur, India</p>
         </div>
