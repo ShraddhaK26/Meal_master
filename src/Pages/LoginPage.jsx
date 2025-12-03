@@ -11,7 +11,7 @@ function LoginPage() {
   });
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    setFormData({...formData, [e.target.name]: e.target.value });
   }
 
   const handleSubmit = (e) => {
@@ -23,17 +23,29 @@ function LoginPage() {
       return;
     }
 
-    const user = JSON.parse(localStorage.getItem('user'));
-    if (!user || user.email !== email || user.password !== password) {
-      toast.error("Invalid email or password");
+    // Get stored user data
+    const storedUser = JSON.parse(localStorage.getItem('user'));
+    
+    if (!storedUser) {
+      toast.error("No account found. Please sign up first.");
       return;
     }
 
-    localStorage.setItem('isLoggedIn', 'true');
-    localStorage.setItem('loggedInUser', JSON.stringify(user));
-
-    toast.success("Login Successful!");
-    setTimeout(() => navigate('/'), 1500);
+    // Check credentials
+    if (email === storedUser.email && password === storedUser.password) {
+      // Set login status
+      localStorage.setItem('isLoggedIn', 'true');
+      localStorage.setItem('userEmail', email);
+      
+      toast.success("Login Successful!");
+      
+      // Redirect to home page after successful login
+      setTimeout(() => {
+        navigate('/home');
+      }, 1500);
+    } else {
+      toast.error("Invalid email or password");
+    }
   }
 
   return (
@@ -74,7 +86,7 @@ function LoginPage() {
           </span>
         </p>
       </div>
-      <ToastContainer position="top-center" autoClose={2000} />
+      <ToastContainer position="top-center" autoClose={2000}/>
     </div>
   );
 }

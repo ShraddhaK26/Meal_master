@@ -22,7 +22,7 @@ const Navbar = () => {
 
         <ul className="nav-links">
           <li><Link to="/">Template</Link></li>
-          <li><Link to="/about">About</Link></li>
+          <li><Link to="/login">Login</Link></li>
           <li><Link to="/book-table">Book Table</Link></li>
         </ul>
 
