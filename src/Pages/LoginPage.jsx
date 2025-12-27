@@ -34,10 +34,12 @@ function LoginPage() {
     // Check credentials
     if (email === storedUser.email && password === storedUser.password) {
       // Set login status
-      localStorage.setItem('isLoggedIn', 'true');
-      localStorage.setItem('userEmail', email);
+      // sessionStorage.setItem('isLoggedIn', 'true');
+      // sessionStorage.setItem('userEmail', email);
       
-      toast.success("Login Successful!");
+      // toast.success("Login Successful!");
+
+      // localStorage.setItem("isLoggedIn", "true");
       
       // Redirect to home page after successful login
       setTimeout(() => {

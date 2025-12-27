@@ -10,6 +10,8 @@ import Footer from "./Pages/Footer";
 import Template from "./Pages/Template";
 import BookTable from "./Pages/BookTable";
 import ManagerOrderList from "./Components/ManagerOrderList";
+import AboutUs from "./Pages/Aboutus";
+import Contactus from './Pages/Contactus'
 import Kot from "./Pages/Kot";
 import RevenueChart from "./Pages/RevenueChart";   // <-- NEW PAGE
 
@@ -63,6 +65,31 @@ function App() {
               <>
                 <Navbar />
                 <BookTable />
+                <Footer />
+              </>
+            </ProtectedRoute>
+          }
+        />
+         <Route
+          path="/about"
+          element={
+            <ProtectedRoute>
+              <>
+                <Navbar />
+                <AboutUs />
+                <Footer />
+              </>
+            </ProtectedRoute>
+          }
+        />
+        
+         <Route
+          path="/contact"
+          element={
+            <ProtectedRoute>
+              <>
+                <Navbar />
+                <Contactus />
                 <Footer />
               </>
             </ProtectedRoute>

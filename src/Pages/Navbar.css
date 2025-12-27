@@ -1,50 +1,335 @@
+/* Navbar.css - Fixed Dropdown */
 .navbar {
   width: 100%;
   background-color: #fdf2e9;
   padding: 15px 50px;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
 }
 
 .nav-container {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  max-width: 1400px;
+  margin: 0 auto;
+  position: relative;
 }
 
 .logo {
-  font-weight: 700;
+  font-weight: 800;
   color: #000;
+  font-size: 1.8rem;
+  letter-spacing: -0.5px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  position: relative;
+  padding: 5px 0;
+  margin: 0;
+}
+
+.logo:hover {
+  color: #ff7b00;
+  transform: translateY(-2px);
+}
+
+.logo::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #ff7b00, #ff5500);
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 2px;
+}
+
+.logo:hover::after {
+  width: 100%;
 }
 
 .nav-links {
   display: flex;
   list-style: none;
-  gap: 30px;
+  gap: 40px;
+  align-items: center;
+  margin: 0;
+  padding: 0;
 }
 
 .nav-links a {
   text-decoration: none;
-  color: #000;
+  color: #333;
   font-weight: 500;
+  font-size: 1rem;
+  padding: 8px 5px;
+  position: relative;
+  transition: all 0.3s ease;
+  display: inline-block;
+}
+
+.nav-links a::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #ff7b00, #ff5500);
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 1px;
 }
 
 .nav-links a:hover {
   color: #ff7b00;
+  transform: translateY(-2px);
 }
 
-.nav-icons i {
-  margin-left: 20px;
+.nav-links a:hover::before {
+  width: 100%;
+}
+
+/* ====== DROPDOWN FIX ====== */
+.dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.login-btn {
+  background: linear-gradient(135deg, #ff7b00, #ff5500);
+  color: white;
+  border: none;
+  padding: 10px 25px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-radius: 25px;
   cursor: pointer;
-  color: #ff7b00;
-  font-size: 18px;
+  transition: all 0.3s ease;
+  letter-spacing: 0.5px;
+  box-shadow: 0 4px 15px rgba(255, 123, 0, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  position: relative;
 }
 
-.icon-link {
+.login-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(255, 123, 0, 0.3);
+  background: linear-gradient(135deg, #ff5500, #ff7b00);
+}
+
+/* CRITICAL FIX: Dropdown Menu Styles */
+.dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  background: white;
+  min-width: 200px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  border-radius: 12px;
+  padding: 10px 0;
+  list-style: none;
+  margin: 0;
+  z-index: 9999;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  animation: dropdownFadeIn 0.3s ease forwards;
+}
+
+/* Dropdown arrow */
+.dropdown-menu::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-bottom: 8px solid white;
+}
+
+/* Dropdown items */
+.dropdown-menu li {
+  padding: 0;
+  margin: 0;
+}
+
+.dropdown-menu a {
+  display: flex;
+  align-items: center;
+  padding: 12px 20px;
+  color: #333;
   text-decoration: none;
-  color: #ff7b00;
-  margin-left: 15px;
+  transition: all 0.2s ease;
+  font-weight: 500;
+  font-size: 0.9rem;
+  background: none;
+  width: 100%;
+  text-align: left;
 }
 
-.icon-link:hover {
-  color: #ff5500;
+.dropdown-menu a i {
+  width: 20px;
+  margin-right: 10px;
+  color: #ff7b00;
+}
+
+.dropdown-menu a:hover {
+  color: #ff7b00;
+  background: rgba(255, 123, 0, 0.05);
+  padding-left: 25px;
+}
+
+/* Separator between items */
+.dropdown-menu li:not(:last-child) {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+/* Create Account item */
+.dropdown-menu li:last-child a {
+  color: #666;
+  font-weight: 400;
+}
+
+.dropdown-menu li:last-child a:hover {
+  color: #ff7b00;
+}
+
+/* ====== BURGER ICON ====== */
+.burger-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  transition: all 0.3s ease;
+  border-radius: 50%;
+}
+
+.fa-hamburger {
+  font-size: 1.4rem;
+  color: #ff7b00;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  padding: 8px;
+  border-radius: 50%;
+  background: rgba(255, 123, 0, 0.1);
+}
+
+.burger-btn:hover .fa-hamburger,
+.fa-hamburger:hover {
+  color: white;
+  background: linear-gradient(135deg, #ff7b00, #ff5500);
+  transform: rotate(15deg) scale(1.1);
+  box-shadow: 0 5px 15px rgba(255, 123, 0, 0.3);
+}
+
+/* ====== ANIMATION ====== */
+@keyframes dropdownFadeIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(0);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(10px);
+  }
+}
+
+/* ====== RESPONSIVE DESIGN ====== */
+@media (max-width: 1024px) {
+  .nav-links {
+    gap: 25px;
+  }
+  
+  .login-btn {
+    padding: 8px 20px;
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .navbar {
+    padding: 15px 20px;
+  }
+  
+  .nav-links {
+    gap: 15px;
+    font-size: 0.9rem;
+  }
+  
+  .dropdown-menu {
+    left: 0;
+    transform: translateX(0) translateY(10px);
+    min-width: 180px;
+  }
+  
+  @keyframes mobileDropdownFadeIn {
+    from {
+      opacity: 0;
+      transform: translateX(0) translateY(0);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0) translateY(10px);
+    }
+  }
+  
+  .dropdown-menu {
+    animation: mobileDropdownFadeIn 0.3s ease forwards;
+  }
+  
+  .dropdown-menu::before {
+    left: 20px;
+  }
+  
+  .logo {
+    font-size: 1.5rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .nav-links {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+  
+  .nav-links li {
+    margin: 0;
+  }
+  
+  .dropdown-menu {
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    min-width: 160px;
+  }
+  
+  .dropdown-menu::before {
+    left: 50%;
+  }
+}
+
+/* ====== UTILITY ====== */
+.cursor-pointer {
+  cursor: pointer;
+}
+
+/* Ensure dropdown appears above everything */
+.dropdown-menu {
+  z-index: 9999 !important;
+}
+
+/* Remove any conflicting styles */
+.dropdown-menu {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
 }

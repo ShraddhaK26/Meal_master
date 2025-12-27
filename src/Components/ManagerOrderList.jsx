@@ -53,7 +53,7 @@ function ManagerOrderList() {
     e.preventDefault();
     const { username, password } = credentials;
 
-    if (username === "shraddha" && password === "12345") {
+    if (username === "admin123" && password === "12345") {
       toast.success("Login successful!");
       setIsAuthenticated(true);
     } else {
